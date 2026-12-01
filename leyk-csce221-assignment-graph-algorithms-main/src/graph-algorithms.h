@@ -46,7 +46,7 @@ std::list<value_type<T>> topologicalSort(const WeightedGraph<T>& graph)
         order.push_back(u);
         topological_numbers[u] = count++;
         const auto& edges = graph.at(u);
-        for (auto it = edges.begin(); it != edges.end(); ++it) if (--indegrees[it->first] == 0) ready.push(it->first);
+        for (auto it = edges.begin(); it != edges.end(); ++it) if (--indegrees[it->first] == 0) q.push(it->first);
     }
 
     if(order.size() != indegrees.size()) return std::list<value_type<T>>();
@@ -73,11 +73,29 @@ std::list<value_type<T>> dijkstrasAlgorithm(const WeightedGraph<T>& graph, verte
     std::unordered_set<value_type<T>> s;
     std::priority_queue<value_type<T>, std::vector<value_type<T>>, DijkstraComparator<T>> q(DijkstraComparator<T>{distances});
 
-    // TODO implement Dijkstra's Algorithm
+    initializeSingleSource(graph, initial_node, distances, predecessors);
 
-    // TODO create list by walking backwards through predecessors from the end
+    for(auto it = graph.begin(); it != graph.end(); ++it) q.push(it->first);
 
-    return std::list<value_type<T>>();
+    while (!q.empty()) {
+        value_type<T> u = q.top();
+        q.pop();
+        if (distances.at(u) == infinity<T>()) break;
+        s.insert(u);
+        if (u ==destination_node) break;
+
+        const auto& edges = graph.at(u);
+        for (auto it = edges.begin(); it != edges.end(); ++it) {
+            if (relax<T>(u, it->first, it->second, distances, predecessors)) updateHeap<T>(q, distances);
+        }
+    }
+
+    std::list<value_type<T>> path;
+
+    if(distances.at(destination_node) == infinity<T>()) return path;
+
+    for(std::optional<value_type<T>> v = destination_node; v.has_value(); v = predecessors.at(*v)) path.push_front(*v);
+    return path;
 }
 
 template <typename T>
