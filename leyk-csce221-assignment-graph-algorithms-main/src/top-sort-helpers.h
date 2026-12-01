@@ -7,5 +7,12 @@
 
 template <typename T>
 void computeIndegrees(const WeightedGraph<T>& graph, std::unordered_map<value_type<T>, int>& indegrees) {
-    // TODO store the indegree for each vertex in the graph in the indegrees map
+    for(auto it = graph.begin(); it != graph.end(); ++it) {
+        indegrees[it->first];
+    }
+    for(auto it = graph.begin(); it != graph.end(); ++it) {
+        for(auto eit = it->second.begin(); eit != it->second.end(); ++eit) {
+            ++indegrees[eit->first];
+        }
+    }
 }

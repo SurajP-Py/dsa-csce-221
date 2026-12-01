@@ -15,7 +15,16 @@ bool relax(value_type<T> u, value_type<T> v, weight_type<T> w,
 std::unordered_map<value_type<T>, weight_type<T>>& distances,
 std::unordered_map<value_type<T>, std::optional<value_type<T>>>& predecessors)
 {
-    // TODO relax the distance to v from u with weight w by changing the distances and predecessors maps as necessary
+    const weight_type<T> max = std::numeric_limits<weight_type<T>>::max();
+    if (distances.at(u) == max) return false;
+
+    weight_type<T> candidate = distances.at(u) + w;
+    if (candidate < distances.at(v)){
+        distances.at(v) = candidate;
+        predecessors.at(v) = u;
+        return true;
+    }
+    return false;
 }
 
 template <typename T>

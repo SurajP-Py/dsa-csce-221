@@ -33,9 +33,24 @@ std::list<value_type<T>> topologicalSort(const WeightedGraph<T>& graph)
     std::unordered_map<value_type<T>, int> indegrees;
     std::unordered_map<value_type<T>, int> topological_numbers;
 
-    // TODO implement Topological Sort
+    computeIndegrees(graph, indegrees);
 
-    return std::list<value_type<T>>();
+    std::queue<value_type<T>> q;
+    for(const auto& [vertex, degree] : indegrees) if (degree == 0) q.push(vertex);
+
+    std::list<value_type<T>> order;
+    int count = 0;
+    while (!ready.empty()) {
+        auto u = ready.front();
+        ready.pop();
+        order.push_back(u);
+        topological_numbers[u] = counter++;
+        const auto& edges = graph.at(u);
+        for (auto it = edgegs.begin(); it != edges.end(); ++it) if (--indegrees[it->first] == 0) ready.push(it->first);
+    }
+
+    if(order.size() != indegrees.size()) return std::list<value_type<T>>();
+    return order;
 }
 
 // contains initializeSingleSource, relax, & updateHeap as well as the DijkstraComaparator
