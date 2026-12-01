@@ -40,13 +40,13 @@ std::list<value_type<T>> topologicalSort(const WeightedGraph<T>& graph)
 
     std::list<value_type<T>> order;
     int count = 0;
-    while (!ready.empty()) {
-        auto u = ready.front();
-        ready.pop();
+    while (!q.empty()) {
+        auto u = q.front();
+        q.pop();
         order.push_back(u);
-        topological_numbers[u] = counter++;
+        topological_numbers[u] = count++;
         const auto& edges = graph.at(u);
-        for (auto it = edgegs.begin(); it != edges.end(); ++it) if (--indegrees[it->first] == 0) ready.push(it->first);
+        for (auto it = edges.begin(); it != edges.end(); ++it) if (--indegrees[it->first] == 0) ready.push(it->first);
     }
 
     if(order.size() != indegrees.size()) return std::list<value_type<T>>();
